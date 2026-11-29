@@ -1,0 +1,83 @@
+/* Estilos globais */
+html {
+  background: var(--color-page-outside);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: 100%; /* respeita o tamanho de fonte do sistema */
+}
+
+/* Fundo da página acompanha o tema da tela atual (evita faixas de cor ao rolar no iOS) */
+/* O atributo se chama data-screen (e não data-theme) porque o visualizador do claude.ai
+   escreve data-theme="dark" no <html> quando o aparelho está no modo escuro, o que
+   deixava a splash marrom. O app é sempre claro. */
+html {
+  color-scheme: light;
+}
+html[data-screen="cream"] { --theme-bg: var(--color-bg); }
+html[data-screen="white"] { --theme-bg: var(--color-splash-bg); }
+
+body {
+  background: var(--color-page-outside);
+  font-size: var(--fs-body);
+  line-height: var(--lh-normal);
+  color: var(--color-text);
+}
+
+@media (max-width: 480px) {
+  html,
+  body {
+    background: var(--theme-bg, var(--color-bg));
+  }
+}
+
+h1,
+h2,
+h3 {
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  color: var(--color-text);
+}
+
+strong,
+b {
+  font-weight: var(--fw-bold);
+}
+
+a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+/* Foco de teclado sempre visível */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Títulos recebem foco programático na troca de tela; sem contorno para não poluir */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+::selection {
+  background: var(--color-soft);
+  color: var(--color-brown);
+}
+
+.visually-hidden {
+  position: absolute !important; /* utilitário: deve vencer qualquer posicionamento */
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.text-muted {
+  color: var(--color-muted);
+}
+
+/* Movimento reduzido: tratado no fim de screens.css (precisa vir depois das @keyframes) */

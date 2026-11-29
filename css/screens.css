@@ -1,0 +1,680 @@
+/* ==========================================================================
+   Estilos específicos de cada tela
+   Medidas aproximadas a partir da referência (ver documentacao/fichas-das-telas.md)
+   ========================================================================== */
+
+.page-title {
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-extrabold);
+  letter-spacing: -0.01em;
+}
+
+.section-label {
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text);
+}
+
+/* Cabeçalho com botão voltar (amigo, notificações) */
+.back-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.back-button {
+  width: 36px;
+  height: 36px;
+}
+
+.back-button::after {
+  inset: -4px;
+}
+
+/* Tela 1 — Splash -------------------------------------------------------- */
+.screen--splash {
+  align-items: center;
+  justify-content: center;
+}
+
+.splash {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.splash__logo {
+  width: min(256px, 66vw);
+  height: auto;
+  animation: pop-in 700ms var(--ease-spring) both;
+}
+
+.splash__caption {
+  font-size: 1.25rem;
+  font-weight: var(--fw-semibold);
+  color: var(--color-muted);
+  animation: rise 600ms var(--ease) 300ms both;
+}
+
+/* Tela 2 — Boas-vindas --------------------------------------------------- */
+.welcome {
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  /* Desloca o bloco para cima, como na referência (centro ≈ 360 px num frame de 844) */
+  padding-bottom: 64px;
+  text-align: center;
+}
+
+/* Halo laranja atrás do mascote */
+.welcome__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-bottom: var(--space-10);
+}
+
+.welcome__stage::before {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(253, 205, 26, 0.35) 0%, rgba(232, 97, 26, 0.16) 55%, rgba(232, 97, 26, 0) 72%);
+}
+
+.welcome__mascot {
+  position: relative;
+  width: auto;
+  height: 184px;
+  object-fit: contain;
+  animation: float 3.2s ease-in-out infinite;
+}
+
+.welcome__title {
+  margin-bottom: var(--space-4);
+  font-size: 1.625rem;
+  font-weight: var(--fw-extrabold);
+  text-wrap: balance;
+}
+
+.welcome__text {
+  max-width: 330px;
+  font-size: var(--fs-body);
+  line-height: var(--lh-snug);
+  color: var(--color-muted);
+}
+
+/* Telas 3 e 4 — Entrar / Criar conta -------------------------------------- */
+.screen--login {
+  --page-x: 28px;
+}
+
+.auth {
+  flex: 1;
+}
+
+.auth__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-12);
+  margin-bottom: var(--space-8);
+}
+
+.auth__logo {
+  width: 157px;
+  height: auto;
+}
+
+.auth__title {
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-extrabold);
+}
+
+.form--login {
+  flex: 1;
+  gap: var(--space-6);
+}
+
+.form--signup {
+  flex: 1;
+  gap: var(--space-4);
+}
+
+.form__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-6);
+}
+
+.divider-text {
+  font-size: var(--fs-small);
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.auth__switch {
+  padding-top: var(--space-1);
+  font-size: var(--fs-label);
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.demo-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-2);
+  font-size: var(--fs-small);
+  color: var(--color-muted);
+}
+
+.demo-note .link-button {
+  font-size: var(--fs-small);
+}
+
+.signup__title {
+  margin-bottom: var(--space-4);
+}
+
+.photo-picker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: center;
+  padding: var(--space-1);
+  border-radius: var(--radius-lg);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary-deep);
+}
+
+.photo-picker__circle {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  overflow: hidden;
+  border: 2px dashed var(--color-primary);
+  border-radius: 50%;
+  background: var(--color-primary-wash);
+  color: var(--color-primary);
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+
+.photo-picker__circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-picker:active .photo-picker__circle {
+  transform: scale(0.95);
+}
+
+/* Tela 5 — Feed ---------------------------------------------------------- */
+.feed {
+  gap: var(--space-4);
+}
+
+/* Cartão de progresso laranja com o mascote (a lampadinha lendo) */
+.feed-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 112px;
+  padding: var(--space-4) 104px var(--space-4) var(--space-5);
+}
+
+.feed-hero__xp {
+  font-size: 1.5rem;
+  font-weight: var(--fw-extrabold);
+  line-height: var(--lh-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.feed-hero__text {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-on-dark-muted);
+}
+
+.feed-hero .progress {
+  margin-top: var(--space-1);
+}
+
+.feed-hero__mascot {
+  position: absolute;
+  right: 6px;
+  bottom: -10px;
+  width: auto;
+  height: 104px;
+  animation: float 3.6s ease-in-out infinite;
+}
+
+.feed-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Convite para compartilhar a última sessão */
+.share-prompt {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--space-3);
+  border: 1.5px dashed var(--color-primary);
+  background: var(--color-primary-wash);
+  box-shadow: none;
+}
+
+.share-prompt__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-dark);
+}
+
+.share-prompt__title {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-bold);
+}
+
+.share-prompt__text {
+  font-size: var(--fs-small);
+  color: var(--color-muted);
+}
+
+.share-prompt .btn {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: var(--touch-min);
+  font-size: var(--fs-body);
+}
+
+/* Tela 6 — Nova sessão --------------------------------------------------- */
+.new-session {
+  flex: 1;
+}
+
+.new-session__form {
+  flex: 1;
+}
+
+/* Legendas de fieldset usam padding: margens em <legend> são ignoradas por alguns navegadores */
+.new-session__subtitle {
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-3);
+}
+
+.new-session__dial {
+  --dial-size: 188px;
+  margin-bottom: var(--space-3);
+}
+
+
+.new-session__activity-label {
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-3);
+}
+
+.setting-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+
+.setting-card__title {
+  display: block;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+}
+
+.setting-card__hint {
+  font-size: var(--fs-small);
+  color: var(--color-muted);
+  text-wrap: balance;
+}
+
+.new-session .notice {
+  margin-bottom: var(--space-4);
+}
+
+/* Telas 7 e 8 — Perfis ----------------------------------------------------- */
+.profile {
+  gap: var(--space-4);
+}
+
+.profile-posts {
+  margin-top: var(--space-2);
+}
+
+.friend-header {
+  margin-bottom: var(--space-1);
+}
+
+.friend-header__name {
+  font-size: 1.25rem;
+  font-weight: var(--fw-extrabold);
+}
+
+.friend-header__meta {
+  font-size: var(--fs-small);
+  color: var(--color-muted);
+}
+
+/* Tela 9 — Sessão em andamento ------------------------------------------- */
+.session {
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  /* Empurra o bloco para baixo: temporizador entre ≈261 e 521 px, como na referência */
+  padding-top: 32px;
+  text-align: center;
+}
+
+.session__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-wash);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary-deep);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  animation: pulse-dot 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 97, 26, 0.45); }
+  50% { box-shadow: 0 0 0 6px rgba(232, 97, 26, 0); }
+}
+
+.session__dial {
+  --dial-size: 260px;
+}
+
+/* Brilho laranja calmo atrás do temporizador (lento, para não distrair do foco) */
+.session__dial::before {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232, 97, 26, 0.14) 0%, rgba(232, 97, 26, 0) 70%);
+  animation: breathe 6s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.6; transform: scale(0.97); }
+  50% { opacity: 1; transform: scale(1.03); }
+}
+
+.session__xp {
+  margin-top: var(--space-2);
+  font-size: var(--fs-number-md);
+  font-weight: var(--fw-extrabold);
+  color: var(--color-primary-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tela 10 — Foco interrompido -------------------------------------------- */
+.interrupt__icon {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  animation: pop-in 500ms var(--ease-spring) 120ms both;
+}
+
+.interrupt__icon-mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  font-weight: var(--fw-extrabold);
+  color: var(--color-brown);
+}
+
+.interrupt__dial {
+  --dial-size: 130px;
+  margin-block: var(--space-1);
+}
+
+.interrupt__dial .dial__number {
+  font-size: var(--fs-number-sm);
+}
+
+.interrupt__note {
+  font-size: var(--fs-small);
+  color: var(--color-muted);
+}
+
+/* Tela 11 — Sessão concluída --------------------------------------------- */
+.result {
+  gap: var(--space-3);
+}
+
+.result__mascot {
+  display: flex;
+  justify-content: center;
+}
+
+.result__mascot img {
+  width: auto;
+  height: 104px;
+  object-fit: contain;
+  animation: pop-in 700ms var(--ease-spring) both, float 3.2s ease-in-out 700ms infinite;
+}
+
+.result__title {
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-extrabold);
+  text-align: center;
+}
+
+.result__note {
+  font-size: var(--fs-label);
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.result__card {
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  text-align: center;
+}
+
+.result__xp {
+  font-size: var(--fs-display);
+  font-weight: var(--fw-extrabold);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.result__summary {
+  margin-bottom: var(--space-1);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-on-dark-muted);
+}
+
+.result__card .progress-label {
+  text-align: left;
+}
+
+/* Linha de compartilhamento */
+.result-share {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+}
+
+.result-share__text {
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semibold);
+}
+
+.result-share__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-success);
+}
+
+/* Compartilhar (folha) ----------------------------------------------------- */
+.share-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-wash);
+  font-size: var(--fs-label);
+}
+
+.share-preview__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.share-preview__activity {
+  font-weight: var(--fw-bold);
+}
+
+.share-preview__duration {
+  font-size: var(--fs-small);
+  color: var(--color-muted);
+}
+
+/* Notificações -------------------------------------------------------------- */
+.notifications {
+  gap: var(--space-4);
+}
+
+.notifications__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.notifications__group-title {
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-bold);
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Versão final: dicas da sessão e alerta sonoro ------------------------------ */
+.session__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 300px;
+  font-size: var(--fs-small);
+  color: var(--color-muted);
+}
+
+.session .screen__actions,
+.screen--session .screen__actions {
+  gap: var(--space-2);
+}
+
+.interrupt__sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-wash);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary-deep);
+}
+
+/* Últimos 5 segundos: o anel pulsa junto com o tique sonoro */
+.is-urgent .interrupt__dial {
+  animation: urgent 1s ease-in-out infinite;
+}
+
+.is-urgent .interrupt__dial .dial__number {
+  color: var(--color-danger);
+}
+
+@keyframes urgent {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+/* Mascote da sessão perdida (lâmpada brava) */
+.result__mascot img[src*="lampada"] {
+  height: 92px;
+}
+
+/* Feed: a busca fica logo abaixo da faixa de amigos */
+.feed .friends-strip + .search {
+  margin-top: calc(-1 * var(--space-1));
+}
+
+/* ==========================================================================
+   Movimento reduzido (prefers-reduced-motion)
+   Fica no fim do último arquivo de estilos para redefinir as @keyframes acima:
+   as animações viram fades curtos, sem deslocamento, escala, giro ou balanço.
+   Confete e contagem do XP já são desligados no JavaScript.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important; /* sem transições de posição/escala */
+  }
+
+  @keyframes rise { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pop-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes sheet-up { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes float { from, to { transform: none; } }
+  @keyframes breathe { from, to { opacity: 0.8; transform: none; } }
+  @keyframes bell-ring { from, to { transform: none; } }
+  @keyframes heart-pop { from, to { transform: none; } }
+  @keyframes grow-x { from, to { transform: none; } }
+  @keyframes grow-y { from, to { transform: none; } }
+  @keyframes pulse-dot { from, to { box-shadow: none; } }
+  @keyframes urgent { from, to { transform: none; } }
+  @keyframes flash { from, to { box-shadow: var(--shadow-card); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+}

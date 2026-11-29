@@ -1,0 +1,117 @@
+/*
+ * Design tokens do GoDo.
+ * Cores marcadas como "medida" foram lidas nos pixels de referencias/GoDo_Prototipo_Referencia.png.
+ * Revisão de 08/11/2026: visual mais animado e amigável, com o laranja do GoDo em destaque
+ * (pedido da usuária). As demais são decisões técnicas (ver documentacao/decisoes-pendentes.md).
+ */
+:root {
+  /* Cores — base */
+  --color-bg: #FFF7F3;               /* medida: fundo creme */
+  --color-splash-bg: #FFFFFF;        /* medida: fundo da splash */
+  --color-surface: #FFFFFF;          /* medida: cartões, campos, modal */
+  --color-text: #4A2C1D;             /* medida: títulos e textos principais */
+  --color-muted: #84695D;            /* decisão técnica: contraste ≥ 4,5:1 */
+  --color-placeholder: #9C8277;      /* TAD */
+  --color-border: #D8BEB1;           /* TAD */
+  --color-line: #F3E1D6;             /* contornos sutis de cartões e chips */
+
+  /* Cores — laranja GoDo */
+  --color-primary: #E8611A;          /* medida: laranja do logo e dos botões */
+  --color-primary-pressed: #C9500F;
+  --color-primary-deep: #C24A0E;     /* laranja escuro: texto e fundos com texto pequeno (≥ 4,5:1 com branco) */
+  --color-primary-tint: #FDE3D2;     /* destaques suaves */
+  --color-primary-wash: #FFEFE5;     /* fundos bem claros */
+
+  /* Cores — apoio (tons do mascote e da marca) */
+  --color-brown: #4A2C1D;            /* medida */
+  --color-brown-pressed: #33190C;
+  --color-yellow: #FDCD1A;           /* medida no mascote */
+  --color-yellow-tint: #FFF2C2;
+  --color-coral: #B8432D;
+  --color-coral-tint: #FADAD2;
+  --color-sand-tint: #EFE3DC;
+
+  --color-soft: #FBE4D5;             /* medida: trilha dos anéis */
+  --color-track: #FBE4D5;            /* medida */
+  --color-progress-track: #F6E2D6;
+  --color-on-dark: #FFFFFF;
+  --color-on-dark-muted: rgba(255, 255, 255, 0.86);
+  --color-on-dark-track: rgba(255, 255, 255, 0.3);
+  --color-danger: #B93824;           /* TAD */
+  --color-success: #287A51;          /* TAD */
+  --color-overlay: rgba(74, 44, 29, 0.55);
+  --color-page-outside: #F2E6DF;
+
+  /* Cartões de destaque em laranja (XP, conclusão) */
+  --gradient-hero: linear-gradient(150deg, #EE6B24 0%, #DA5612 50%, #B9450D 100%);
+  --gradient-primary: linear-gradient(180deg, #F0702B 0%, #E8611A 100%);
+  --gradient-bar: linear-gradient(180deg, #F38A4C 0%, #E8611A 100%);
+
+  /* Tipografia — Montserrat é estimativa visual; fonte oficial pendente */
+  --font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-extrabold: 800;
+
+  --fs-display: 2.75rem;    /* 44px — temporizadores e XP da conclusão */
+  --fs-number-lg: 1.875rem; /* 30px — XP total */
+  --fs-number-md: 1.75rem;  /* 28px — XP da sessão */
+  --fs-number-sm: 2rem;     /* 32px — contagem do foco interrompido */
+  --fs-h1: 1.75rem;         /* 28px */
+  --fs-h2: 1.375rem;        /* 22px */
+  --fs-h3: 0.875rem;        /* 14px */
+  --fs-lg: 1rem;            /* 16px */
+  --fs-body: 0.875rem;      /* 14px */
+  --fs-label: 0.8125rem;    /* 13px */
+  --fs-small: 0.75rem;      /* 12px — mínimo para texto funcional (TAD) */
+
+  --lh-tight: 1.15;
+  --lh-snug: 1.3;
+  --lh-normal: 1.45;
+
+  /* Espaçamento — escala de 4 px */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Raios — mais arredondados para um visual amigável */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* Dimensões de controles */
+  --touch-min: 44px;
+  --control-h: 48px;
+  --button-h: 56px;
+  --chip-h: 40px;
+  --tabbar-h: 64px;
+
+  /* Página e áreas seguras */
+  --app-max-w: 430px;
+  --page-x: 24px;
+  --page-left: max(var(--page-x), env(safe-area-inset-left));
+  --page-right: max(var(--page-x), env(safe-area-inset-right));
+  --page-top: max(var(--space-12), calc(env(safe-area-inset-top) + var(--space-4)));
+  --page-bottom: max(var(--space-8), calc(env(safe-area-inset-bottom) + var(--space-3)));
+
+  /* Efeitos */
+  --shadow-card: 0 2px 10px rgba(74, 44, 29, 0.06);
+  --shadow-orange: 0 8px 20px rgba(232, 97, 26, 0.3);
+  --shadow-orange-sm: 0 4px 12px rgba(232, 97, 26, 0.28);
+  --focus-ring: 0 0 0 3px rgba(232, 97, 26, 0.45);
+  --dur-fast: 150ms;
+  --dur-base: 300ms;
+  --dur-enter: 450ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}

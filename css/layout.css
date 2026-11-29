@@ -1,0 +1,98 @@
+/*
+ * Estrutura das telas.
+ * Coluna única mobile-first; no desktop a coluna fica centralizada com largura máxima
+ * de iPhone (não esticamos o layout).
+ */
+.app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--app-max-w);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--theme-bg, var(--color-bg));
+}
+
+.app__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Tela */
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  /* --page-x é lido aqui (e não via --page-left) para que telas possam sobrescrevê-lo */
+  padding:
+    var(--page-top)
+    max(var(--page-x), env(safe-area-inset-right))
+    var(--page-bottom)
+    max(var(--page-x), env(safe-area-inset-left));
+}
+
+/* Telas com barra inferior: a barra é sticky e ocupa espaço no fluxo,
+   então o conteúdo nunca fica escondido atrás dela. */
+.screen--with-tabbar {
+  padding-bottom: var(--space-4);
+}
+
+.screen__body {
+  display: flex;
+  flex-direction: column;
+}
+
+.screen__body--grow {
+  flex: 1;
+}
+
+/* Ações principais ficam no rodapé da tela quando sobra espaço */
+.screen__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-6);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.stack--gap-2 { gap: var(--space-2); }
+.stack--gap-3 { gap: var(--space-3); }
+.stack--gap-4 { gap: var(--space-4); }
+.stack--gap-5 { gap: var(--space-5); }
+
+/* Barra de navegação inferior */
+.tabbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  min-height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  padding: var(--space-2) var(--page-right) calc(var(--space-2) + env(safe-area-inset-bottom)) var(--page-left);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--color-surface);
+  box-shadow: 0 -6px 24px rgba(74, 44, 29, 0.07);
+}
+
+/* Região de avisos (toasts): no topo, para nunca cobrir os botões principais do rodapé */
+.toast-region {
+  position: fixed;
+  left: 50%;
+  top: calc(env(safe-area-inset-top) + var(--space-3));
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(calc(100% - 2 * var(--page-x)), calc(var(--app-max-w) - 2 * var(--page-x)));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
