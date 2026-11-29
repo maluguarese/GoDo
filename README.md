@@ -17,7 +17,7 @@ e aba de Configurações completa.
 
 - Toda conta recebe um ID automático ao ser criada, no formato `GD-XXXXXX` (6 letras e números,
   sem caracteres que se confundem como 0/O e 1/I). O ID nunca se repete.
-- O ID aparece **só no perfil da própria pessoa** (cartão "Seu ID no GoDo", com botão Copiar).
+- O ID aparece **só no perfil da própria pessoa**, numa barrinha discreta abaixo do nome ("Seu ID GD-XXXXXX", com ícone para copiar).
   Não aparece no feed, no perfil de amigos nem nas Configurações.
 - Para achar alguém, use a busca do feed ("Buscar amigo por nome ou ID"). O ID pode ser digitado
   com ou sem `GD-` e em maiúsculas ou minúsculas. A busca mostra a pessoa (que abre o perfil) e filtra
