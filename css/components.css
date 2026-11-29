@@ -1805,7 +1805,7 @@ a.topbar__user:active .topbar__name {
   width: 100%;
 }
 
-/* Ação terciária (ex.: atalho de demonstração): texto, sem caixa */
+/* Ação terciária: texto, sem caixa */
 .btn--ghost {
   min-height: var(--touch-min);
   padding: var(--space-2) var(--space-4);
@@ -2200,39 +2200,6 @@ a.topbar__user:active .topbar__name {
   font-size: var(--fs-small);
   font-weight: var(--fw-semibold);
   color: var(--color-muted);
-}
-
-/* Login: cartão da conta de demonstração --------------------------------------- */
-.demo-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-4);
-  border: 1.5px dashed var(--color-primary);
-  border-radius: var(--radius-lg);
-  background: var(--color-primary-wash);
-}
-
-.demo-card__title {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--fs-body);
-  font-weight: var(--fw-bold);
-}
-
-.demo-card__title .icon {
-  color: var(--color-primary);
-}
-
-.demo-card__text {
-  margin-bottom: var(--space-2);
-  font-size: var(--fs-small);
-  color: var(--color-muted);
-}
-
-.demo-card .btn--soft {
-  font-size: var(--fs-body);
 }
 
 /* "ou" com linhas dos dois lados */
@@ -2714,4 +2681,83 @@ html.reduce-motion *::after {
   .settings-profile .btn--soft {
     width: 100%;
   }
+}
+
+/* ID do GoDo (só no Meu perfil) -------------------------------------------------- */
+.id-card {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+}
+
+.id-card__icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--color-primary-tint);
+  color: var(--color-primary-deep);
+}
+
+.id-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.id-card__label {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  color: var(--color-muted);
+}
+
+.id-card__code {
+  font-size: 1.125rem;
+  font-weight: var(--fw-extrabold);
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  user-select: all;
+}
+
+.id-card__hint {
+  font-size: var(--fs-small);
+  line-height: var(--lh-snug);
+  color: var(--color-muted);
+}
+
+.id-card__copy {
+  align-self: center;
+  padding-inline: var(--space-3);
+}
+
+.id-card__copy.is-done {
+  background: #DDF1E6;
+  color: var(--color-success);
+}
+
+@media (max-width: 359px) {
+  .id-card {
+    grid-template-columns: 36px 1fr;
+  }
+
+  .id-card__copy {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}
+
+/* Resultado da busca de pessoas (feed) -------------------------------------------- */
+.people-results {
+  gap: var(--space-3);
+}
+
+.people-results__note {
+  font-size: var(--fs-label);
+  line-height: var(--lh-normal);
+  color: var(--color-muted);
 }

@@ -72,7 +72,6 @@ GoDo.screens.settings = {
       const user = state.currentUser();
       const settings = state.getSettings();
       const prefs = state.getSessionPrefs();
-      const isDemo = state.isDemo();
       const vibrationOk = alerts.canVibrate();
       const notifSupport = alerts.notificationsSupported();
       const permission = alerts.notificationPermission();
@@ -101,7 +100,6 @@ GoDo.screens.settings = {
             '<div class="settings-profile__text">' +
               '<p class="settings-profile__name">' + ui.esc(user.nickname) + '</p>' +
               '<p class="settings-profile__email">' + ui.esc(user.email) + '</p>' +
-              (isDemo ? '<span class="badge">' + ui.icon('sparkles', 'icon--xs') + 'Demonstração</span>' : '') +
             '</div>' +
             '<button type="button" class="btn btn--soft" data-action="edit-profile">' + ui.icon('edit', 'icon--sm') + 'Editar</button>' +
           '</section>' +
@@ -177,14 +175,6 @@ GoDo.screens.settings = {
               control: toggle('set-text', 'largeText', settings.largeText) })
           ]) +
 
-          group('set-demo', 'Apresentação e testes', [
-            row({ id: 'set-skip', icon: 'fastForward', tone: 'brown', title: 'Atalho “Pular para os últimos 10 s”',
-              hint: 'Mostra o atalho na sessão para não esperar o tempo real nas gravações.',
-              control: toggle('set-skip', 'demoShortcuts', settings.demoShortcuts) }),
-            actionRow({ action: 'reset-demo', icon: 'refresh', tone: 'brown', title: 'Restaurar conta de demonstração',
-              hint: 'Volta o João ao estado inicial: mesmo XP, histórico e feed em todos os testes.' })
-          ]) +
-
           group('set-help', 'Ajuda', [
             actionRow({ action: 'how', icon: 'help', title: 'Como funciona o GoDo', hint: 'XP, bônus, alerta e ofensiva.' }),
             actionRow({ action: 'about', icon: 'info', title: 'Sobre o GoDo', hint: 'Versão, disciplina e equipe.' })
@@ -192,7 +182,7 @@ GoDo.screens.settings = {
 
           group('set-account', 'Conta', [
             actionRow({ action: 'logout', icon: 'logout', tone: 'brown', title: 'Sair da conta', chevron: false })
-          ].concat(isDemo ? [] : [
+          ].concat([
             actionRow({ action: 'delete-account', icon: 'trash', tone: 'danger', title: 'Excluir minha conta', danger: true,
               hint: 'Apaga a conta, as sessões e as publicações deste navegador.', chevron: false })
           ])) +
@@ -328,18 +318,6 @@ GoDo.screens.settings = {
         if (settings.systemNotification && alerts.notificationPermission() === 'granted') {
           alerts.showSystemNotification('Teste do GoDo', 'É assim que o alerta aparece quando você sai do app.');
         }
-      } else if (action === 'reset-demo') {
-        confirm({
-          title: 'Restaurar conta de demonstração?',
-          text: 'XP, histórico, publicações e notificações do João voltam ao início. Contas criadas por você não mudam.',
-          confirmLabel: 'Restaurar',
-          icon: 'refresh',
-          onConfirm() {
-            state.resetDemo();
-            ui.toast('Conta de demonstração restaurada.', { icon: 'check' });
-            redraw();
-          }
-        });
       } else if (action === 'how') {
         openHow();
       } else if (action === 'about') {

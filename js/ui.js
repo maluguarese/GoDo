@@ -488,7 +488,7 @@ GoDo.ui = (function () {
     const deletable = options && options.deletable && post.isMe;
     const author = post.isMe ? post.authorName + ' (você)' : post.authorName;
     const authorId = 'post-' + esc(post.id) + '-author';
-    return '<li data-name="' + esc(normalizeName(post.authorName)) + '" data-post-id="' + esc(post.id) + '">' +
+    return '<li data-name="' + esc(normalizeName(post.authorName)) + '" data-author="' + esc(post.authorId) + '" data-post-id="' + esc(post.id) + '">' +
       '<article class="card post' + (isNew ? ' post--new' : '') + '" aria-labelledby="' + authorId + '">' +
         '<header class="post__head">' +
           '<a class="post__avatar-link" href="' + profileLink(post) + '" tabindex="-1" aria-hidden="true">' +
@@ -648,6 +648,30 @@ GoDo.ui = (function () {
           '<span class="visually-hidden">, ' + row.position + 'º no ranking com ' + formatXp(row.xp) + '. Ver perfil</span>' +
         '</a></li>').join('') +
       '</ul></section>';
+  }
+
+  /** Copia um texto. Usa a área de transferência e, se o navegador bloquear, a cópia antiga. */
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (err) { /* segue para a alternativa */ }
+    try {
+      const field = document.createElement('textarea');
+      field.value = text;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      field.select();
+      const ok = document.execCommand('copy');
+      field.remove();
+      return ok;
+    } catch (err) {
+      return false;
+    }
   }
 
   /* Toast --------------------------------------------------------------------- */
@@ -847,6 +871,7 @@ GoDo.ui = (function () {
     notificationItem: notificationItem,
     notificationText: notificationText,
     toast: toast,
+    copyText: copyText,
     openDialog: openDialog,
     countUp: countUp,
     confetti: confetti,

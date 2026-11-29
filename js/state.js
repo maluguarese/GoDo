@@ -38,8 +38,7 @@ GoDo.state = (function () {
       creditedSessionIds: [], // garante que nenhuma sessão credite XP duas vezes
       posts: null,           // publicações do feed (semeadas na primeira abertura)
       notifications: {},     // notificações por usuário
-      settings: null,        // configurações do app neste aparelho (ver defaultSettings)
-      profileOverrides: {}   // apelido e foto editados da conta de demonstração
+      settings: null         // configurações do app neste aparelho (ver defaultSettings)
     };
   }
 
@@ -65,8 +64,7 @@ GoDo.state = (function () {
       completionSound: true,     // som ao concluir ou encerrar a sessão
       notif: { likes: true, ranking: true, streak: true, level: true, friends: true },
       reduceMotion: false,       // reduzir animações (além da preferência do sistema)
-      largeText: false,          // texto 12,5% maior
-      demoShortcuts: true        // mostra "Pular para os últimos 10 s" na sessão (gravações de teste)
+      largeText: false           // texto 12,5% maior
     };
   }
 
@@ -184,20 +182,51 @@ GoDo.state = (function () {
 
   /* Contas -------------------------------------------------------------------- */
 
-  function demoAccountRecord() {
-    const demo = GoDo.data.demoAccount;
-    const edited = (db.profileOverrides || {})[demo.id] || {};
-    return { id: demo.id, nickname: edited.nickname || demo.nickname, email: demo.email, photo: edited.photo || null, demo: true };
+  /* ID do GoDo --------------------------------------------------------------
+     Cada conta recebe um ID automático no formato GD-XXXXXX (sem 0, O, 1 e I para
+     não confundir ao digitar). Ele aparece só no perfil da própria pessoa e serve
+     para os amigos a encontrarem na busca. */
+  const CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+
+  function normalizeCode(text) {
+    return String(text || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  }
+
+  function codeInUse(code) {
+    const norm = normalizeCode(code);
+    return db.accounts.some((acc) => normalizeCode(acc.code) === norm) ||
+      GoDo.data.friends.some((f) => normalizeCode(f.code) === norm);
+  }
+
+  function generateCode() {
+    let code;
+    do {
+      const bytes = new Uint8Array(6);
+      if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+      else for (let i = 0; i < 6; i++) bytes[i] = Math.floor(Math.random() * 256);
+      code = 'GD-' + Array.from(bytes, (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join('');
+    } while (codeInUse(code));
+    return code;
+  }
+
+  // Contas criadas antes desta versão ganham um ID na primeira abertura
+  function ensureCodes() {
+    let changed = false;
+    db.accounts.forEach((acc) => {
+      if (!acc.code) {
+        acc.code = generateCode();
+        changed = true;
+      }
+    });
+    if (changed) save();
   }
 
   function findAccount(email) {
     const normalized = normalizeEmail(email);
-    if (normalized === GoDo.data.demoAccount.email) return demoAccountRecord();
     return db.accounts.find((acc) => acc.email === normalized) || null;
   }
 
   function findAccountById(id) {
-    if (id === GoDo.data.demoAccount.id) return demoAccountRecord();
     return db.accounts.find((acc) => acc.id === id) || null;
   }
 
@@ -205,9 +234,7 @@ GoDo.state = (function () {
     const now = Date.now();
     db.currentUserId = id;
     if (!db.stats[id]) {
-      db.stats[id] = id === GoDo.data.demoAccount.id
-        ? Object.assign(clone(GoDo.data.demoUserStats), { log: GoDo.history.buildLog(GoDo.data.demoHistory, now) })
-        : GoDo.data.emptyStats();
+      db.stats[id] = GoDo.data.emptyStats();
     }
     // Sessões e resultados pertencem a um usuário; trocar de conta descarta os de outra pessoa
     if (db.activeSession && db.activeSession.userId !== id) db.activeSession = null;
@@ -226,9 +253,7 @@ GoDo.state = (function () {
         message: 'Não encontramos uma conta com este e-mail. Confira o endereço ou crie uma conta.'
       };
     }
-    const matches = account.demo
-      ? password === GoDo.data.demoAccount.password
-      : (await hashPassword(password, account.salt)) === account.passwordHash;
+    const matches = (await hashPassword(password, account.salt)) === account.passwordHash;
     if (!matches) {
       return { ok: false, field: 'password', message: 'Senha incorreta. Tente novamente.' };
     }
@@ -247,6 +272,7 @@ GoDo.state = (function () {
       nickname: input.nickname.trim(),
       email: email,
       photo: input.photo || null,
+      code: generateCode(),
       salt: salt,
       passwordHash: await hashPassword(input.password, salt)
     };
@@ -255,28 +281,14 @@ GoDo.state = (function () {
     return { ok: true };
   }
 
-  /** Entra direto na conta de demonstração (botão "Entrar com conta de demonstração"). */
-  function loginDemo() {
-    setCurrentUser(GoDo.data.demoAccount.id);
-    return { ok: true };
-  }
-
   /** Edita apelido e foto de quem está logado. photo: data URL, null (remover) ou undefined (manter). */
   function updateProfile(input) {
     const user = currentUser();
     if (!user) return { ok: false };
     const nickname = String(input.nickname || '').trim().replace(/\s+/g, ' ');
-    if (user.id === GoDo.data.demoAccount.id) {
-      if (!db.profileOverrides) db.profileOverrides = {};
-      const edited = db.profileOverrides[user.id] || {};
-      edited.nickname = nickname;
-      if (input.photo !== undefined) edited.photo = input.photo;
-      db.profileOverrides[user.id] = edited;
-    } else {
-      const account = db.accounts.find((acc) => acc.id === user.id);
-      account.nickname = nickname;
-      if (input.photo !== undefined) account.photo = input.photo;
-    }
+    const account = db.accounts.find((acc) => acc.id === user.id);
+    account.nickname = nickname;
+    if (input.photo !== undefined) account.photo = input.photo;
     save();
     emit('profile');
     return { ok: true };
@@ -285,33 +297,13 @@ GoDo.state = (function () {
   /** Exclui a conta criada neste navegador, com sessões, publicações e notificações. */
   function deleteAccount() {
     const user = currentUser();
-    if (!user || user.id === GoDo.data.demoAccount.id) return false;
+    if (!user) return false;
     db.accounts = db.accounts.filter((acc) => acc.id !== user.id);
     delete db.stats[user.id];
     delete db.notifications[user.id];
     db.posts = (db.posts || []).filter((p) => p.authorId !== user.id);
     logout();
     return true;
-  }
-
-  /**
-   * Restaura a conta de demonstração ao estado inicial (XP, histórico, feed e notificações),
-   * para que todos os testes de usabilidade comecem iguais. Contas criadas não são apagadas.
-   */
-  function resetDemo() {
-    const demoId = GoDo.data.demoAccount.id;
-    const seedIds = GoDo.data.seedPosts.map((p) => p.id);
-    delete db.stats[demoId];
-    delete db.notifications[demoId];
-    if (db.profileOverrides) delete db.profileOverrides[demoId];
-    db.posts = (db.posts || []).filter((p) => p.authorId !== demoId && seedIds.indexOf(p.id) === -1);
-    if (db.activeSession && db.activeSession.userId === demoId) db.activeSession = null;
-    if (db.lastResult && db.lastResult.userId === demoId) db.lastResult = null;
-    db.prefs = null;
-    ensurePosts(Date.now());
-    if (db.currentUserId === demoId) setCurrentUser(demoId);
-    save();
-    emit('notifications');
   }
 
   function logout() {
@@ -325,7 +317,7 @@ GoDo.state = (function () {
     if (!db.currentUserId) return null;
     const account = findAccountById(db.currentUserId);
     if (!account) return null;
-    return { id: account.id, nickname: account.nickname, email: account.email, photo: account.photo || null };
+    return { id: account.id, nickname: account.nickname, email: account.email, photo: account.photo || null, code: account.code };
   }
 
   function stats() {
@@ -339,9 +331,7 @@ GoDo.state = (function () {
     if (!userStats.customActivities) userStats.customActivities = [];
     if (!userStats.favoriteActivities) userStats.favoriteActivities = [];
     if (!userStats.log) {
-      userStats.log = db.currentUserId === GoDo.data.demoAccount.id
-        ? GoDo.history.buildLog(GoDo.data.demoHistory, Date.now())
-        : {};
+      userStats.log = {};
       delete userStats.calendar;
       delete userStats.week;
       delete userStats.streak;
@@ -441,7 +431,7 @@ GoDo.state = (function () {
       alertEnabled: !!config.alertEnabled,
       startedAt: Date.now(),
       pausedMs: 0,        // tempo total em interrupções já encerradas (não conta como foco)
-      interruption: null  // { startedAt, source: 'demo' | 'visibility' }
+      interruption: null  // { startedAt, source: 'visibility' }
     };
     db.lastResult = null;
     save();
@@ -484,7 +474,8 @@ GoDo.state = (function () {
   }
 
   /**
-   * Pula a sessão para os últimos `seconds` segundos (usado nas gravações do teste).
+   * Pula a sessão para os últimos `seconds` segundos. Sem botão no app: usado só pelos
+   * testes automatizados, para não esperar o tempo real.
    * O tempo pulado conta como foco, então a sessão conclui com o XP e o bônus completos.
    */
   function skipSessionTo(seconds, now) {
@@ -571,6 +562,32 @@ GoDo.state = (function () {
     return db.lastResult;
   }
 
+  /**
+   * Busca de pessoas por nome ou ID (feed). Devolve amigos que combinam e diz se o texto
+   * é o ID da própria pessoa. O ID combina com ou sem "GD-", em maiúsculas ou minúsculas.
+   */
+  function findPeople(query) {
+    const text = String(query || '').trim();
+    const code = normalizeCode(text);
+    const name = normalizeText(text);
+    const user = currentUser();
+    const own = user && user.code ? normalizeCode(user.code) : '';
+    const isCodeQuery = /^GD[A-Z0-9]{6}$/.test(code) || (code.length === 6 && /\d/.test(code));
+    const matchesCode = (value) => {
+      const norm = normalizeCode(value);
+      return norm === code || norm === 'GD' + code || (code.length >= 4 && norm.indexOf(code) !== -1);
+    };
+    const friends = ranking().filter((row) => !row.isMe).filter((row) => {
+      const f = GoDo.data.friends.find((x) => x.id === row.id);
+      return (name && normalizeText(f.name).indexOf(name) !== -1) || (code.length >= 4 && matchesCode(f.code));
+    });
+    return {
+      friends: friends,
+      isOwnCode: !!own && code.length >= 4 && (own === code || own === 'GD' + code),
+      isCodeQuery: isCodeQuery
+    };
+  }
+
   /* Amigos e ranking ---------------------------------------------------------- */
 
   // Amigos ganham o histórico diário (relativo a hoje) na primeira consulta
@@ -594,6 +611,36 @@ GoDo.state = (function () {
     }
     rows.sort((a, b) => b.xp - a.xp || (a.isMe ? -1 : b.isMe ? 1 : 0));
     return rows.map((row, i) => Object.assign(row, { position: i + 1 }));
+  }
+
+  /* Busca por ID ou nome --------------------------------------------------------- */
+
+  /**
+   * Procura amigos pelo ID do GoDo (com ou sem "GD-", maiúsculas ou minúsculas) ou pelo nome.
+   * self = true quando a pessoa digitou o próprio ID.
+   */
+  function searchPeople(query) {
+    const raw = String(query || '').trim();
+    if (!raw) return { people: [], self: false, byCode: false };
+    const rows = ranking().filter((row) => !row.isMe);
+    const typed = normalizeCode(raw);
+    const looksLikeCode = /\d/.test(raw) || /^#?gd[-\s]?[a-z0-9]{2,}/i.test(raw);
+    if (looksLikeCode) {
+      const matchCode = (code) => {
+        const full = normalizeCode(code);
+        const short = full.replace(/^GD/, '');
+        return full === typed || short === typed ||
+          (typed.length >= 4 && (full.indexOf(typed) === 0 || short.indexOf(typed) === 0));
+      };
+      const user = currentUser();
+      return {
+        people: rows.filter((row) => matchCode(GoDo.data.friends.find((f) => f.id === row.id).code)),
+        self: !!(user && user.code && matchCode(user.code) && normalizeCode(user.code).replace(/^GD/, '').length === typed.replace(/^GD/, '').length),
+        byCode: true
+      };
+    }
+    const name = normalizeText(raw);
+    return { people: rows.filter((row) => normalizeText(row.name).indexOf(name) !== -1), self: false, byCode: false };
   }
 
   /* Feed: publicações e curtidas -------------------------------------------- */
@@ -711,7 +758,7 @@ GoDo.state = (function () {
     return post;
   }
 
-  // Demonstração: amigos curtem a publicação alguns segundos depois (dados simulados)
+  // Amigos curtem a publicação alguns segundos depois (dados simulados do protótipo)
   function scheduleSimulatedLikes(postId, userId) {
     GoDo.data.simulatedLikes.forEach((item) => {
       window.setTimeout(() => {
@@ -737,9 +784,7 @@ GoDo.state = (function () {
 
   function seedNotificationsFor(userId, now) {
     if (db.notifications[userId]) return;
-    const seeds = userId === GoDo.data.demoAccount.id
-      ? GoDo.data.seedNotifications
-      : [{ type: 'welcome', data: {}, minutesAgo: 0, read: false }];
+    const seeds = [{ type: 'welcome', data: {}, minutesAgo: 0, read: false }];
     db.notifications[userId] = seeds.map((n) => ({
       id: 'n_' + randomHex(5),
       type: n.type,
@@ -800,7 +845,8 @@ GoDo.state = (function () {
     emit('notifications');
   }
 
-  // Dados de versões anteriores do protótipo ganham feed e notificações sem perder o resto
+  // Dados de versões anteriores do protótipo ganham feed, notificações e ID sem perder o resto
+  ensureCodes();
   ensurePosts(Date.now());
   if (currentUser()) {
     seedNotificationsFor(db.currentUserId, Date.now());
@@ -812,11 +858,10 @@ GoDo.state = (function () {
     on: on,
     getSettings: getSettings,
     updateSettings: updateSettings,
-    loginDemo: loginDemo,
     updateProfile: updateProfile,
     deleteAccount: deleteAccount,
-    resetDemo: resetDemo,
-    isDemo: () => db.currentUserId === GoDo.data.demoAccount.id,
+    findPeople: findPeople,
+    normalizeCode: normalizeCode,
     holdSession: holdSession,
     releaseHold: releaseHold,
     isLoggedIn: () => !!currentUser(),
@@ -842,6 +887,7 @@ GoDo.state = (function () {
     lastResult: lastResult,
     friend: friend,
     ranking: ranking,
+    searchPeople: searchPeople,
     feedPosts: feedPosts,
     postsBy: postsBy,
     deletePost: deletePost,

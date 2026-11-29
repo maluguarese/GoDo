@@ -26,7 +26,6 @@ GoDo.screens.session = {
     const session = state.activeSession();
     const activityLabel = session.activityLabel || state.activityLabel(session.activity);
     const settings = state.getSettings();
-    const SKIP_TO_SECONDS = 10; // atalho para apresentações e gravações de teste
 
     const alertInfo = session.alertEnabled
       ? '<p class="session__hint">' + ui.icon(settings.alertSound ? 'volume' : 'volumeOff', 'icon--xs') +
@@ -48,16 +47,11 @@ GoDo.screens.session = {
       '</div>' +
       '<div class="screen__actions">' +
         '<button type="button" class="btn btn--outline" data-action="end">' + ui.icon('stop', 'icon--sm') + 'Encerrar sessão</button>' +
-        (settings.demoShortcuts
-          ? '<button type="button" class="btn btn--ghost" data-action="skip">' + ui.icon('fastForward', 'icon--sm') +
-            'Pular para os últimos ' + SKIP_TO_SECONDS + ' s <span class="btn__tag">demonstração</span></button>'
-          : '') +
       '</div>';
 
     const timeEl = section.querySelector('[data-time]');
     const xpEl = section.querySelector('[data-xp]');
     const ringSvg = section.querySelector('.session__dial svg');
-    const skipButton = section.querySelector('[data-action="skip"]');
     let interruptDialog = null;
     let confirmDialog = null;
 
@@ -75,10 +69,6 @@ GoDo.screens.session = {
       const clock = ui.formatClock(snap.remainingMs);
       if (timeEl.textContent !== clock) timeEl.textContent = clock;
       ui.setRing(ringSvg, snap.remainingMs / snap.totalMs);
-      if (skipButton) {
-        const canSkip = snap.remainingMs > SKIP_TO_SECONDS * 1000 && !snap.held;
-        if (skipButton.hidden === canSkip) skipButton.hidden = !canSkip;
-      }
       const xp = '+' + ui.formatNumber(GoDo.xp.xpForElapsed(snap.elapsedMs)) + ' XP';
       if (xpEl.textContent !== xp) xpEl.textContent = xp;
 
@@ -90,12 +80,6 @@ GoDo.screens.session = {
         interruptDialog = null;
       }
       if (interruptDialog) interruptDialog.update(snap);
-    }
-
-    if (skipButton) {
-      skipButton.addEventListener('click', () => {
-        if (state.skipSessionTo(SKIP_TO_SECONDS, Date.now())) update(Date.now());
-      });
     }
 
     // Fecha a confirmação; keep = true volta a contar o tempo ("Continuar focando")

@@ -51,11 +51,15 @@ GoDo.screens.feed = {
         '</section>' +
         ui.friendsStrip(state.ranking()) +
         '<div class="search" role="search">' +
-          '<label class="visually-hidden" for="feed-search">Pesquisar amigo</label>' +
+          '<label class="visually-hidden" for="feed-search">Buscar amigo por nome ou ID</label>' +
           ui.icon('search', 'icon--sm search__icon') +
-          '<input class="search__input" id="feed-search" type="search" placeholder="Pesquisar amigo" ' +
+          '<input class="search__input" id="feed-search" type="search" placeholder="Buscar amigo por nome ou ID" ' +
             'autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">' +
         '</div>' +
+        '<section class="card people-results" data-people aria-labelledby="people-title" hidden>' +
+          '<h2 class="card__title" id="people-title">' + ui.icon('users', 'icon--sm') + 'Pessoas</h2>' +
+          '<div data-people-list></div>' +
+        '</section>' +
         sharePrompt +
         '<section aria-labelledby="feed-title">' +
           '<h2 class="visually-hidden" id="feed-title">Sessões compartilhadas</h2>' +
@@ -81,23 +85,55 @@ GoDo.screens.feed = {
       });
     }
 
-    // Busca por nome (sem acentos e sem diferenciar maiúsculas)
+    /*
+     * Busca por nome ou pelo ID do GoDo (GD-XXXXXX; aceita sem "GD-" e em minúsculas).
+     * Mostra as pessoas encontradas (cada uma abre o perfil) e filtra as sessões do feed.
+     */
     const items = Array.prototype.slice.call(section.querySelectorAll('.feed-list > li'));
     const empty = section.querySelector('[data-empty]');
     const status = section.querySelector('[data-search-status]');
     const search = section.querySelector('#feed-search');
+    const peopleBox = section.querySelector('[data-people]');
+    const peopleList = section.querySelector('[data-people-list]');
 
     search.addEventListener('input', () => {
-      const query = ui.normalizeName(search.value.trim());
+      const raw = search.value.trim();
+      const result = state.searchPeople(raw);
+      const ids = result.people.map((p) => p.id);
+
+      // Pessoas
+      if (!raw) {
+        peopleBox.hidden = true;
+      } else if (result.self) {
+        peopleBox.hidden = false;
+        peopleList.innerHTML = '<p class="people-results__note">Esse é o seu ID. Seus amigos encontram você por ele. ' +
+          '<a class="text-link" href="#/perfil">Ver meu perfil</a></p>';
+      } else if (result.people.length) {
+        peopleBox.hidden = false;
+        peopleList.innerHTML = ui.rankingList(result.people);
+      } else {
+        peopleBox.hidden = false;
+        peopleList.innerHTML = '<p class="people-results__note">' + (result.byCode
+          ? 'Nenhum amigo com o ID “' + ui.esc(raw.toUpperCase()) + '”. Confira se digitou certo: o ID tem o formato GD-XXXXXX.'
+          : 'Nenhum amigo chamado “' + ui.esc(raw) + '”.') + '</p>';
+      }
+
+      // Sessões do feed
+      const query = ui.normalizeName(raw);
       let visible = 0;
       items.forEach((item) => {
-        const show = !query || item.dataset.name.indexOf(query) !== -1;
+        const authorId = item.dataset.author;
+        const show = !raw || (result.byCode ? ids.indexOf(authorId) !== -1 : item.dataset.name.indexOf(query) !== -1);
         item.hidden = !show;
         if (show) visible++;
       });
-      empty.hidden = visible > 0;
-      empty.textContent = visible ? '' : 'Nenhuma sessão de “' + search.value.trim() + '” por aqui.';
-      status.textContent = query ? visible + ' ' + ui.plural(visible, 'sessão encontrada', 'sessões encontradas') : '';
+      empty.hidden = visible > 0 || !raw || result.self;
+      empty.textContent = visible ? '' : 'Nenhuma sessão compartilhada para essa busca.';
+      if (result.self) items.forEach((item) => { item.hidden = item.dataset.author !== user.id; });
+      status.textContent = raw
+        ? result.people.length + ' ' + ui.plural(result.people.length, 'pessoa encontrada', 'pessoas encontradas') + ', ' +
+          visible + ' ' + ui.plural(visible, 'sessão', 'sessões')
+        : '';
     });
 
     // Enter no teclado do celular só fecha o teclado (não há página de resultados)

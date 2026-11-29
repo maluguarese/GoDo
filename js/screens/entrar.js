@@ -35,13 +35,6 @@ GoDo.screens.login = {
           '</div>' +
           '<div class="form__actions">' +
             '<button type="submit" class="btn btn--primary">Entrar</button>' +
-            '<p class="divider-text"><span>ou</span></p>' +
-            // Recomendação 3 do relatório: conta de demonstração em destaque (P4 e P5 não a encontraram)
-            '<div class="demo-card">' +
-              '<p class="demo-card__title">' + ui.icon('sparkles', 'icon--sm') + 'Vai testar o GoDo?</p>' +
-              '<p class="demo-card__text">Entre como João, que já tem amigos, ranking e histórico.</p>' +
-              '<button type="button" class="btn btn--soft btn--block" data-action="demo-login">Entrar com conta de demonstração</button>' +
-            '</div>' +
             '<p class="auth__switch">Ainda não tem conta? <a class="text-link" href="#/criar-conta">Criar conta</a></p>' +
           '</div>' +
         '</form>' +
@@ -75,25 +68,6 @@ GoDo.screens.login = {
         submit.disabled = false;
         submit.removeAttribute('aria-busy');
       }
-    });
-
-    // Um toque e já entra: preenche os campos (para quem estiver assistindo) e segue para o feed
-    form.querySelector('[data-action="demo-login"]').addEventListener('click', (event) => {
-      const button = event.currentTarget;
-      const demo = GoDo.data.demoAccount;
-      [['email', demo.email], ['password', demo.password]].forEach((pair) => {
-        const input = form.elements[pair[0]];
-        input.value = pair[1];
-        input.classList.add('is-filled');
-        V.setFieldError(input, '');
-      });
-      button.disabled = true;
-      button.setAttribute('aria-busy', 'true');
-      window.setTimeout(() => {
-        GoDo.state.loginDemo();
-        GoDo.router.navigate('/feed');
-        ui.toast('Você entrou como ' + GoDo.state.currentUser().nickname + ', a conta de demonstração.', { icon: 'sparkles' });
-      }, 350);
     });
   }
 };

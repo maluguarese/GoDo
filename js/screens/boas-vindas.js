@@ -21,14 +21,6 @@ GoDo.screens.welcome = {
       '</div>' +
       '<div class="screen__actions">' +
         '<a class="btn btn--primary" href="#/entrar">Começar</a>' +
-        '<button type="button" class="link-button link-button--center" data-action="demo">' +
-          GoDo.ui.icon('sparkles', 'icon--sm') + 'Explorar com a conta de demonstração</button>' +
-      '</div>';
-
-    section.querySelector('[data-action="demo"]').addEventListener('click', () => {
-      GoDo.state.loginDemo();
-      GoDo.router.navigate('/feed');
-      GoDo.ui.toast('Você entrou como ' + GoDo.state.currentUser().nickname + ', a conta de demonstração.', { icon: 'sparkles' });
-    });
+'</div>';
   }
 };

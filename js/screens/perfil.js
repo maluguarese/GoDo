@@ -35,6 +35,17 @@ GoDo.screens.profile = {
       '<div class="screen__body profile">' +
         '<h1 class="visually-hidden">Meu perfil</h1>' +
         ui.topbar({ eyebrow: 'Nível ' + level.level, user: user, streak: streak.count, settings: true }) +
+        // ID público da pessoa: gerado ao criar a conta e mostrado só aqui, no próprio perfil
+        '<section class="card id-card" aria-labelledby="my-id-label">' +
+          '<span class="id-card__icon" aria-hidden="true">' + ui.icon('idCard', 'icon--sm') + '</span>' +
+          '<div class="id-card__text">' +
+            '<p class="id-card__label" id="my-id-label">Seu ID no GoDo</p>' +
+            '<p class="id-card__code" data-my-id>' + ui.esc(user.code || '') + '</p>' +
+            '<p class="id-card__hint">Passe para seus amigos: eles encontram você buscando por ele.</p>' +
+          '</div>' +
+          '<button type="button" class="btn btn--soft id-card__copy" data-action="copy-id" aria-label="Copiar meu ID ' + ui.esc(user.code || '') + '">' +
+            ui.icon('copy', 'icon--sm') + '<span data-copy-label>Copiar</span></button>' +
+        '</section>' +
         '<section class="card card--dark xp-card" aria-labelledby="profile-xp-label">' +
           '<p class="xp-card__eyebrow" id="profile-xp-label">XP total</p>' +
           '<p class="xp-card__value">' + ui.formatXp(stats.xp) + '</p>' +
@@ -74,6 +85,24 @@ GoDo.screens.profile = {
     ui.mountCalendar(section, stats.log);
     ui.mountWeekChart(section, stats.log);
     ui.bindLikes(section);
+
+    // Copiar o ID (com alternativa para navegadores que bloqueiam a área de transferência)
+    section.querySelector('[data-action="copy-id"]').addEventListener('click', async (event) => {
+      const button = event.currentTarget;
+      const label = button.querySelector('[data-copy-label]');
+      const ok = await ui.copyText(user.code);
+      if (ok) {
+        label.textContent = 'Copiado';
+        button.classList.add('is-done');
+        ui.toast('ID copiado: ' + user.code, { icon: 'check' });
+        window.setTimeout(() => {
+          label.textContent = 'Copiar';
+          button.classList.remove('is-done');
+        }, 2200);
+      } else {
+        ui.toast('Não foi possível copiar. Seu ID é ' + user.code + '.');
+      }
+    });
 
     // Blocos do resumo
     section.querySelector('.stat-tiles').addEventListener('click', (event) => {

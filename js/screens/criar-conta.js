@@ -99,7 +99,7 @@ GoDo.screens.signup = {
           input.focus();
           return;
         }
-        ui.toast('Conta criada neste navegador. Boas-vindas, ' + form.elements.nickname.value.trim() + '!');
+        ui.toast('Conta criada! Boas-vindas, ' + form.elements.nickname.value.trim() + '!', { icon: 'check' });
         GoDo.router.navigate('/feed');
       } catch (err) {
         console.error(err);
